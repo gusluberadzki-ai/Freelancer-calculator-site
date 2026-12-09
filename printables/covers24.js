@@ -1,0 +1,20 @@
+// node printables/covers24.js: renders 2000x1600 covers for the round-29 batch
+const {chromium}=require('playwright');const path=require('path');
+const sheet=[['templates/products/meal-prep-cover.png','Meal Prep Business Tracker','Menu costing · Orders · Customers · Profit',['Dish','Cost','Price','Margin'],[['Chicken tikka & rice','2.75','8.50','68%'],['Thai green curry','2.10','7.50','72%'],['Salmon, quinoa & greens','4.85','9.50','49%']],'#e8590c','#ffa94d'],
+['templates/products/driving-instructor-cover.png','Driving Instructor Tracker','Pupils · Lessons · Block bookings · Tests',['Pupil','Status','Hours','Balance'],[['Ben P.','Test booked','27.5','-397.50'],['Cara B.','Passed','30.0','0.00'],['Ava D.','Learning','13.5','0.00']],'#1864ab','#4dabf7'],
+['templates/products/freezer-pantry-cover.png','Freezer & Pantry Inventory','Use first · Shopping list · Waste log',['Item','Where','Use by','Days left'],[['Spinach','Fridge','10 Dec','1'],['Milk','Fridge','13 Dec','4'],['Homemade chilli','Freezer','14 Dec','5']],'#0c8599','#66d9e8'],
+['templates/products/board-game-cover.png','Board Game Tracker','Collection · Plays · Players · Win rates',['Player','Played','Wins','Win rate'],[['Ella','64','21','33%'],['Finn','65','20','31%'],['Anna','62','18','29%']],'#6741d9','#b197fc'],
+['templates/products/college-app-cover.png','College Application Tracker','Deadlines · Essays · References · Aid offers',['College','Fit','Days left','Status'],[['Hillcrest College','Match','9','In progress'],['Pacific Tech','Reach','23','In progress'],['State University','Safety','Sent','Accepted']],'#364fc7','#748ffc']];
+const prints=[['Holiday-Dinner-Planner','Holiday Dinner Planner','#c92a2a'],['Cat-Care-Journal','Cat Care Journal','#f08c00'],['Moving-Abroad-Planner','Moving Abroad Planner','#1c7ed6'],['Yoga-Practice-Journal','Yoga Practice Journal','#0ca678'],['Photography-Journal','Photography Journal','#495057']];
+const pills=t=>`<div style="display:flex;gap:24px;margin-top:56px">${t.map(x=>`<span style="background:rgba(255,255,255,.18);padding:16px 32px;border-radius:50px;font-size:40px">${x}</span>`).join('')}</div>`;
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2000,height:1600}});
+for(const [f,t,s,h,rows,c1,c2] of sheet){await p.setContent(`<body style="margin:0;width:2000px;height:1600px;background:linear-gradient(135deg,${c1},${c2});font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff">
+<h1 style="font-size:110px;margin:0;text-align:center;line-height:1.05;max-width:1800px">${t}</h1><p style="font-size:48px;margin:24px 0 56px;opacity:.92">${s}</p>
+<div style="background:#fff;border-radius:24px;width:1500px;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:40px">
+<tr>${h.map(x=>`<th style="background:${c1};color:#fff;padding:18px">${x}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr>${r.map((x,j)=>`<td style="color:#222;padding:16px 24px;border-bottom:2px solid #eee;text-align:${j?'right':'left'};font-weight:${j?400:600};background:${i%2?'#f3f3f1':'#fff'}">${x}</td>`).join('')}</tr>`).join('')}</table></div>
+${pills(['Google Sheets','Excel','Instant download'])}</body>`);await p.screenshot({path:f});}
+for(const [f,t,c] of prints){const img='data:image/png;base64,'+require('fs').readFileSync('printables/out/'+f+'-preview.png').toString('base64');
+await p.setContent(`<body style="margin:0;width:2000px;height:1600px;background:${c};font-family:system-ui,sans-serif;color:#fff;display:flex;align-items:center;gap:80px;padding:0 110px;box-sizing:border-box">
+<div style="width:760px;flex:none"><h1 style="font-size:120px;margin:0;line-height:1.02">${t}</h1><p style="font-size:50px;opacity:.92;margin:30px 0 0">Printable PDF · A4 & US Letter</p>${pills(['Print at home','GoodNotes ready'])}</div>
+<img src="${img}" style="height:1240px;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:rotate(2deg);background:#fff"></body>`);await p.waitForTimeout(200);await p.screenshot({path:'printables/out/'+f+'-cover.png'});}
+await b.close()})();
