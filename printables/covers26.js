@@ -1,0 +1,20 @@
+// node printables/covers26.js: renders 2000x1600 covers for the round-31 batch
+const {chromium}=require('playwright');const path=require('path');
+const sheet=[['templates/products/barber-cover.png','Barber & Stylist Income Tracker','Appointments · Clients · Tips · Take-home',['Service','Minutes','Price','Booked'],[["Cut & beard",'50','40.00','272'],["Women's cut & blow-dry",'60','52.00','191'],["Men's cut",'30','28.00','187']],'#5f3dc4','#9775fa'],
+['templates/products/fantasy-cover.png','Fantasy Football League Tracker','Standings · Weekly scores · High scores · Payouts',['#','Team','W-L-T','Points'],[['1','Touchdown Town','9-4-0','1,619.7'],['2','Blitz Brigade','9-4-0','1,534.0'],['3','Pigskin Prophets','8-5-0','1,443.4']],'#2b8a3e','#69db7c'],
+['templates/products/homeschool-cover.png','Homeschool Hours & Attendance Log','School days · Hours by subject · Targets',['Subject','Goal','Ella','Sam'],[['Maths','120','42.5','45.0'],['English / Reading','120','45.5','44.5'],['Science','90','41.0','42.8']],'#e67700','#ffc078'],
+['templates/products/steps-cover.png','Step Counter & Walking Challenge','Daily steps · Streaks · Virtual challenges',['Date','Steps','km','Streak'],[['9 Dec','10,195','7.5','19'],['10 Dec','11,264','8.3','20'],['11 Dec','8,412','6.2','21']],'#0ca678','#63e6be'],
+['templates/products/carpool-cover.png','Carpool Cost Splitter','Trips · Shared costs · Who owes who',['Person','Drove','Rode','Balance'],[['Ben','21','77','+61.00'],['Dev','26','74','+56.52'],['Chloe','24','77','-69.98']],'#364fc7','#748ffc']];
+const prints=[['Birth-Plan-Hospital-Bag','Birth Plan & Hospital Bag','#1098ad'],['Sight-Words-Workbook','Sight Words Workbook','#7048e8'],['Emergency-Preparedness-Binder','Emergency Preparedness Binder','#e03131'],['Drawing-Prompts-Journal','Drawing Prompts Journal','#f76707'],['Back-to-School-Planner','Back to School Planner','#f59f00']];
+const pills=t=>`<div style="display:flex;gap:24px;margin-top:56px">${t.map(x=>`<span style="background:rgba(255,255,255,.18);padding:16px 32px;border-radius:50px;font-size:40px">${x}</span>`).join('')}</div>`;
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2000,height:1600}});
+for(const [f,t,s,h,rows,c1,c2] of sheet){await p.setContent(`<body style="margin:0;width:2000px;height:1600px;background:linear-gradient(135deg,${c1},${c2});font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff">
+<h1 style="font-size:110px;margin:0;text-align:center;line-height:1.05;max-width:1800px">${t}</h1><p style="font-size:48px;margin:24px 0 56px;opacity:.92">${s}</p>
+<div style="background:#fff;border-radius:24px;width:1500px;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:40px">
+<tr>${h.map(x=>`<th style="background:${c1};color:#fff;padding:18px">${x}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr>${r.map((x,j)=>`<td style="color:#222;padding:16px 24px;border-bottom:2px solid #eee;text-align:${j?'right':'left'};font-weight:${j?400:600};background:${i%2?'#f3f3f1':'#fff'}">${x}</td>`).join('')}</tr>`).join('')}</table></div>
+${pills(['Google Sheets','Excel','Instant download'])}</body>`);await p.screenshot({path:f});}
+for(const [f,t,c] of prints){const img='data:image/png;base64,'+require('fs').readFileSync('printables/out/'+f+'-preview.png').toString('base64');
+await p.setContent(`<body style="margin:0;width:2000px;height:1600px;background:${c};font-family:system-ui,sans-serif;color:#fff;display:flex;align-items:center;gap:80px;padding:0 110px;box-sizing:border-box">
+<div style="width:760px;flex:none"><h1 style="font-size:120px;margin:0;line-height:1.02">${t}</h1><p style="font-size:50px;opacity:.92;margin:30px 0 0">Printable PDF · A4 & US Letter</p>${pills(['Print at home','GoodNotes ready'])}</div>
+<img src="${img}" style="height:1240px;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:rotate(2deg);background:#fff"></body>`);await p.waitForTimeout(200);await p.screenshot({path:'printables/out/'+f+'-cover.png'});}
+await b.close()})();
