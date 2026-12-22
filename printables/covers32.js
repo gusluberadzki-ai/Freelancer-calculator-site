@@ -1,0 +1,20 @@
+// node printables/covers32.js: renders 2000x1600 covers for the round-37 batch
+const {chromium}=require('playwright');const path=require('path');
+const sheet=[['templates/products/class-attendance-cover.png','Class Attendance Register','65 school days · P/L/A/E codes · Weekly trends',['Student','Present','Late','Attendance'],[['Amara','61','2','96.8%'],['Ben','58','1','92.1%'],['Chloe','63','0','100%']],'#0b7285','#3bc9db'],
+['templates/products/knockout-bracket-cover.png','Knockout Tournament Bracket','16 players · Byes · Scores · Auto-advancing winners',['Match','Player 1','Player 2','Winner'],[['QF 1','Ana','Eli','Ana'],['QF 2','Sam','Jo','Jo'],['SF 1','Ana','Jo','...']],'#c2255c','#f06595'],
+['templates/products/youtube-growth-cover.png','YouTube Channel Tracker','Videos · CTR · Subscribers · Programme goals',['Topic','Videos','Avg views','Subs gained'],[['Tutorial','10','7,011','416'],['Vlog','14','2,181','202'],['Tips','8','2,743','116']],'#e03131','#ff8787'],
+['templates/products/coffee-journal-cover.png','Coffee Brew & Bean Journal','Ratio calculator · Beans · Brew log · Cost per cup',['Method','Ratio','Coffee (g)','Rating'],[['Pour-over (V60)','1:16','31.3','3.7'],['French press','1:15','30.0','4.1'],['Espresso','1:2','18.0','4.0']],'#8d5524','#c08552'],
+['templates/products/newsletter-growth-cover.png','Newsletter Growth Tracker','Open & click rates · Sign-up sources · Revenue',['Month','Issues','Open rate','Revenue'],[['Jan','4','41.9%','56.56'],['Feb','4','41.5%','133.10'],['Mar','5','43.2%','98.40']],'#087f5b','#38d9a9']];
+const prints=[['Kakuro-Puzzle-Book','Kakuro Puzzle Book','#364fc7'],['Shapes-Geometry-Worksheets','Shapes & Geometry Worksheets','#f08c00'],['Pub-Quiz-Host-Pack','Pub Quiz Host Pack','#5f3dc4'],['Chess-Score-Sheets-Training-Log','Chess Score Sheets & Training Log','#343a40'],['Quilt-Planner','Quilt Planner','#c2255c']];
+const pills=t=>`<div style="display:flex;gap:24px;margin-top:56px">${t.map(x=>`<span style="background:rgba(255,255,255,.18);padding:16px 32px;border-radius:50px;font-size:40px">${x}</span>`).join('')}</div>`;
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2000,height:1600}});
+for(const [f,t,s,h,rows,c1,c2] of sheet){await p.setContent(`<body style="margin:0;width:2000px;height:1600px;background:linear-gradient(135deg,${c1},${c2});font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff">
+<h1 style="font-size:110px;margin:0;text-align:center;line-height:1.05;max-width:1800px">${t}</h1><p style="font-size:48px;margin:24px 0 56px;opacity:.92">${s}</p>
+<div style="background:#fff;border-radius:24px;width:1500px;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:40px">
+<tr>${h.map(x=>`<th style="background:${c1};color:#fff;padding:18px">${x}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr>${r.map((x,j)=>`<td style="color:#222;padding:16px 24px;border-bottom:2px solid #eee;text-align:${j?'right':'left'};font-weight:${j?400:600};background:${i%2?'#f3f3f1':'#fff'}">${x}</td>`).join('')}</tr>`).join('')}</table></div>
+${pills(['Google Sheets','Excel','Instant download'])}</body>`);await p.screenshot({path:f});}
+for(const [f,t,c] of prints){const img='data:image/png;base64,'+require('fs').readFileSync('printables/out/'+f+'-preview.png').toString('base64');
+await p.setContent(`<body style="margin:0;width:2000px;height:1600px;background:${c};font-family:system-ui,sans-serif;color:#fff;display:flex;align-items:center;gap:80px;padding:0 110px;box-sizing:border-box">
+<div style="width:760px;flex:none"><h1 style="font-size:120px;margin:0;line-height:1.02">${t}</h1><p style="font-size:50px;opacity:.92;margin:30px 0 0">Printable PDF · A4 & US Letter</p>${pills(['Print at home','GoodNotes ready'])}</div>
+<img src="${img}" style="height:1240px;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:rotate(2deg);background:#fff"></body>`);await p.waitForTimeout(200);await p.screenshot({path:'printables/out/'+f+'-cover.png'});}
+await b.close()})();
